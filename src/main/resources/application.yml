@@ -1,0 +1,76 @@
+
+spring:
+  application:
+    name: tlias-web-management
+    #配置数据库的连接信息
+  datasource:
+    url: jdbc:mysql://localhost:3306/tlias
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: 123456
+  servlet:
+    multipart:
+      #最大单个文件大小
+      max-file-size: 10MB
+      #最大请求大小（包括所有文件和表单数据）
+      max-request-size: 100MB
+  data:
+    redis:
+      host: 192.168.182.128
+      port: 6379
+      # 密码，默认为空
+      password: 111111
+      # 数据库索引，默认为0
+      database: 0
+      # 连接超时时间
+      timeout: 10000ms
+      # 连接池配置
+      lettuce:
+        pool:
+          # 最大连接数
+          max-active: 10
+          # 最大空闲连接数
+          max-idle: 10
+          # 最小空闲连接数
+          min-idle: 1
+          # 连接池最大阻塞等待时间（使用负值表示没有限制）
+          max-wait: -1ms
+
+  # RabbitMQ 配置
+  rabbitmq:
+    host: 192.168.182.129
+    port: 5672
+    username: talis
+    password: 123
+    virtual-host: /talis
+    # 开启消息确认机制
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        # 手动确认模式
+        acknowledge-mode: manual
+        # 消费者数量
+        concurrency: 5
+        # 最大消费者数量
+        max-concurrency: 10
+        # 每次从队列获取的消息数量
+        prefetch: 1
+
+#配置mybatis的日志输出
+mybatis:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    #开启驼峰命名映射的开关
+    map-underscore-to-camel-case: true
+#配置事务管理日志级别
+logging:
+  level:
+    org.springframework.jdbc.support.JdbcTransactionManager: debug
+#阿里云OSS
+aliyun:
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    bucketName: dhc-java
+    region: cn-beijing
+

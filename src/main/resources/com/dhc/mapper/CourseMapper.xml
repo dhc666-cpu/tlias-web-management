@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dhc.mapper.CourseMapper">
+
+    <select id="page" resultType="com.dhc.pojo.Course">
+        select c.*, e.name teacher_name from course c left join emp e on c.teacher_id = e.id
+        <where>
+            <if test="name != null and name != ''">
+                and c.name like concat('%',#{name},'%')
+            </if>
+            <if test="type != null">
+                and c.type = #{type}
+            </if>
+            <if test="teacherId != null">
+                and c.teacher_id = #{teacherId}
+            </if>
+            <if test="status != null">
+                and c.status = #{status}
+            </if>
+        </where>
+        order by c.create_time desc
+    </select>
+
+    <delete id="deleteByIds">
+        delete from course where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getAvailableElectives" resultType="com.dhc.pojo.Course">
+        select c.*, e.name teacher_name
+        from course c
+        left join emp e on c.teacher_id = e.id
+        where c.type = 2
+          and c.status = 1
+          and c.enrolled_count &lt; c.capacity
+          and NOW() between c.start_time and c.end_time
+        order by c.create_time desc
+    </select>
+</mapper>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dhc.mapper.SalaryMapper">
+    <!-- 插入薪资记录 -->
+    <insert id="insert" parameterType="com.dhc.pojo.Salary">
+        INSERT INTO salary (emp_id, year, month, basic_salary, allowances, bonus, overtime_pay, deductions, net_salary, status, issue_date, create_time, update_time)
+        VALUES (#{empId}, #{year}, #{month}, #{basicSalary}, #{allowances}, #{bonus}, #{overtimePay}, #{deductions}, #{netSalary}, #{status}, #{issueDate}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 根据ID查询薪资记录 -->
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.dhc.pojo.Salary">
+        SELECT * FROM salary WHERE id = #{id}
+    </select>
+
+    <!-- 根据员工ID和年月查询薪资记录 -->
+    <select id="selectByEmpIdAndMonth" resultType="com.dhc.pojo.Salary">
+        SELECT * FROM salary WHERE emp_id = #{empId} AND year = #{year} AND month = #{month}
+    </select>
+
+    <!-- 查询薪资记录列表 -->
+    <select id="selectList" parameterType="com.dhc.pojo.SalaryQueryParam" resultType="com.dhc.pojo.Salary">
+        SELECT * FROM salary
+        <where>
+            <if test="empId != null">
+                AND emp_id = #{empId}
+            </if>
+            <if test="year != null">
+                AND year = #{year}
+            </if>
+            <if test="month != null">
+                AND month = #{month}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY year DESC, month DESC
+    </select>
+
+    <!-- 更新薪资记录 -->
+    <update id="update" parameterType="com.dhc.pojo.Salary">
+        UPDATE salary
+        <set>
+            <if test="basicSalary != null">basic_salary = #{basicSalary},</if>
+            <if test="allowances != null">allowances = #{allowances},</if>
+            <if test="bonus != null">bonus = #{bonus},</if>
+            <if test="overtimePay != null">overtime_pay = #{overtimePay},</if>
+            <if test="deductions != null">deductions = #{deductions},</if>
+            <if test="netSalary != null">net_salary = #{netSalary},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="issueDate != null">issue_date = #{issueDate},</if>
+            update_time = #{updateTime}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除薪资记录 -->
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM salary WHERE id = #{id}
+    </delete>
+
+    <!-- 批量删除薪资记录 -->
+    <delete id="deleteByIds" parameterType="java.util.List">
+        DELETE FROM salary WHERE id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

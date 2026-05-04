@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dhc.mapper.OperateLogMapper">
+
+    <resultMap id="LogResultMap" type="com.dhc.pojo.Log">
+        <id property="id" column="id"/>
+        <result property="operateEmpId" column="operate_emp_id"/>
+        <result property="operateTime" column="operate_time"/>
+        <result property="className" column="class_name"/>
+        <result property="methodName" column="method_name"/>
+        <result property="methodParams" column="method_params"/>
+        <result property="returnValue" column="return_value"/>
+        <result property="costTime" column="cost_time"/>
+        <result property="operateEmpName" column="emp_name"/>
+    </resultMap>
+
+    <select id="list" resultMap="LogResultMap">
+        select o.*,e.name emp_name from operate_log o left join emp e on o.operate_emp_id = e.id
+    </select>
+</mapper>
