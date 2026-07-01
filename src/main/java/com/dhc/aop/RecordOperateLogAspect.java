@@ -63,7 +63,8 @@ public class RecordOperateLogAspect {
             );
             log.debug("操作日志消息已发送到 RabbitMQ");
         } catch (Exception e) {
-            log.error("发送操作日志消息失败", e);
+            log.error("发送操作日志消息失败，操作者：{}，方法：{}.{}，该操作日志将丢失",
+                    operateEmpId, logMessage.getClassName(), logMessage.getMethodName(), e);
         }
 
         return result;

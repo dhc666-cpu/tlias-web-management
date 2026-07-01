@@ -16,10 +16,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Component
 public class EnrollmentConsumer {
+
+    private static final int MAX_RETRY_COUNT = 3;
 
     @Autowired
     private RabbitTemplate rabbitTemplate;
@@ -45,8 +49,12 @@ public class EnrollmentConsumer {
         } catch (Exception e) {
             log.error("处理选课请求失败", e);
             try {
-                // 拒绝消息并重新入队，稍后重试
-                channel.basicNack(amqpMessage.getMessageProperties().getDeliveryTag(), false, true);
+                boolean requeue = shouldRequeue(amqpMessage);
+                channel.basicNack(amqpMessage.getMessageProperties().getDeliveryTag(), false, requeue);
+                if (!requeue) {
+                    log.error("选课请求已达到最大重试次数，消息已丢弃：学生{}，课程{}", 
+                            request.getStudentId(), request.getCourseId());
+                }
             } catch (Exception ex) {
                 log.error("消息拒绝失败", ex);
             }
@@ -66,7 +74,12 @@ public class EnrollmentConsumer {
         } catch (Exception e) {
             log.error("处理选课成功消息失败", e);
             try {
-                channel.basicNack(amqpMessage.getMessageProperties().getDeliveryTag(), false, true);
+                boolean requeue = shouldRequeue(amqpMessage);
+                channel.basicNack(amqpMessage.getMessageProperties().getDeliveryTag(), false, requeue);
+                if (!requeue) {
+                    log.error("选课成功消息已达到最大重试次数，消息已丢弃：学生{}，课程{}", 
+                            message.getStudentId(), message.getCourseId());
+                }
             } catch (Exception ex) {
                 log.error("消息拒绝失败", ex);
             }
@@ -117,7 +130,25 @@ public class EnrollmentConsumer {
             
             log.info("选课通知已发送给学生{}", message.getStudentId());
         } catch (Exception e) {
-            log.error("发送选课通知失败", e);
+            log.error("发送选课通知失败，学生{}，课程{}，状态{}", 
+                    message.getStudentId(), message.getCourseId(), status, e);
         }
+    }
+
+    private boolean shouldRequeue(Message amqpMessage) {
+        Map<String, Object> headers = amqpMessage.getMessageProperties().getHeaders();
+        List<Map<String, ?>> xDeath = (List<Map<String, ?>>) headers.get("x-death");
+        if (xDeath != null && !xDeath.isEmpty()) {
+            Long count = (Long) xDeath.get(0).get("count");
+            if (count != null && count >= MAX_RETRY_COUNT) {
+                return false;
+            }
+        }
+        Boolean redelivered = amqpMessage.getMessageProperties().getRedelivered();
+        if (Boolean.TRUE.equals(redelivered)) {
+            Long retryCount = (Long) headers.get("x-retry-count");
+            return retryCount == null || retryCount < MAX_RETRY_COUNT;
+        }
+        return true;
     }
 }

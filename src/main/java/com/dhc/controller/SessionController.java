@@ -26,6 +26,9 @@ public class SessionController {
     @GetMapping("/c2")
     public Result cookie2(HttpServletRequest request){
         Cookie[] cookies = request.getCookies();
+        if(cookies == null){
+            return Result.error("没有Cookie信息");
+        }
         for (Cookie cookie : cookies) {
             if(cookie.getName().equals("login_username")){
                 System.out.println("login_username: "+cookie.getValue()); //输出name为login_username的cookie
