@@ -5,8 +5,7 @@ import com.dhc.pojo.Clazz;
 import com.dhc.pojo.ClazzQueryParam;
 import com.dhc.pojo.PageResult;
 import com.dhc.service.ClazzService;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.dhc.utils.PageUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,21 +25,9 @@ public class ClazzServiceImpl implements ClazzService {
     * */
     @Override
     public PageResult<Clazz> page(ClazzQueryParam clazzQueryParam) {
-        PageHelper.startPage(clazzQueryParam.getPage(), clazzQueryParam.getPageSize());
-        List<Clazz> list = clazzMapper.page(clazzQueryParam);
-        for (Clazz clazz : list) {
-            LocalDate endDate = clazz.getEndDate();
-            LocalDate beginDate = clazz.getBeginDate();
-            if(LocalDate.now().isAfter(endDate)){
-                clazz.setStatus("已结课");
-            }else if(LocalDate.now().isBefore(beginDate)){
-                clazz.setStatus("未开班");
-            }else{
-                clazz.setStatus("在读中");
-            }
-        }
-        Page<Clazz> p = (Page<Clazz>) list;
-        return new PageResult<Clazz>(p.getTotal(),p.getResult());
+        PageResult<Clazz> result = PageUtils.paginate(clazzQueryParam, () -> clazzMapper.page(clazzQueryParam));
+        result.getRows().forEach(this::calculateStatus);
+        return result;
     }
 
     /*
@@ -50,17 +37,21 @@ public class ClazzServiceImpl implements ClazzService {
     public Clazz getById(Integer id) {
         Clazz clazz = clazzMapper.getById(id);
         if(clazz != null){
-            LocalDate endDate = clazz.getEndDate();
-            LocalDate beginDate = clazz.getBeginDate();
-            if(LocalDate.now().isAfter(endDate)){
-                clazz.setStatus("已结课");
-            }else if(LocalDate.now().isBefore(beginDate)){
-                clazz.setStatus("未开班");
-            }else{
-                clazz.setStatus("在读中");
-            }
+            calculateStatus(clazz);
         }
         return clazz;
+    }
+
+    private void calculateStatus(Clazz clazz) {
+        LocalDate endDate = clazz.getEndDate();
+        LocalDate beginDate = clazz.getBeginDate();
+        if(LocalDate.now().isAfter(endDate)){
+            clazz.setStatus("已结课");
+        }else if(LocalDate.now().isBefore(beginDate)){
+            clazz.setStatus("未开班");
+        }else{
+            clazz.setStatus("在读中");
+        }
     }
 
     /*

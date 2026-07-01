@@ -1,13 +1,13 @@
 package com.dhc.pojo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.time.LocalDate;
 
 @Data
-public class ClazzQueryParam {
-    private Integer page = 1;
-    private Integer pageSize = 10;
+@EqualsAndHashCode(callSuper = true)
+public class ClazzQueryParam extends BaseQueryParam {
     private String name;
     private LocalDate begin;
     private LocalDate end;

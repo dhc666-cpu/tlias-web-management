@@ -8,8 +8,7 @@ import com.dhc.pojo.AttendanceStatistics;
 import com.dhc.pojo.PageResult;
 import com.dhc.service.AttendanceService;
 import com.dhc.service.RedisService;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.dhc.utils.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,13 +40,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     @Override
     public PageResult<Attendance> page(AttendanceQueryParam param) {
-        // 设置分页参数
-        PageHelper.startPage(param.getPage(), param.getPageSize());
-        // 执行查询
-        List<Attendance> list = attendanceMapper.selectList(param);
-        // 解析查询结果并封装
-        Page<Attendance> p = (Page<Attendance>) list;
-        return new PageResult<>(p.getTotal(), p.getResult());
+        return PageUtils.paginate(param, () -> attendanceMapper.selectList(param));
     }
 
     @Override
@@ -90,26 +83,8 @@ public class AttendanceServiceImpl implements AttendanceService {
             attendanceMapper.update(attendance);
         }
 
-        // 更新缓存
-        String key = "attendance:emp:" + empId + ":date:" + today;
-        redisService.set(key, attendance, 86400);
-        // 删除月份缓存，因为数据已更新
-        String monthKey = "attendance:emp:" + empId + ":month:" + today.getYear() + "-" + today.getMonthValue();
-        redisService.delete(monthKey);
-        // 删除统计缓存
-        String statsKey = "attendance:statistics:emp:" + empId + ":month:" + today.getYear() + "-" + today.getMonthValue();
-        redisService.delete(statsKey);
-
-        try {
-            rabbitTemplate.convertAndSend(
-                RabbitMQConfig.ATTENDANCE_EXCHANGE,
-                RabbitMQConfig.ATTENDANCE_ROUTING_KEY,
-                empId
-            );
-            log.info("考勤更新消息已发送到 RabbitMQ，员工ID：{}", empId);
-        } catch (Exception e) {
-            log.error("发送考勤更新消息失败", e);
-        }
+        refreshAttendanceCache(empId, today, attendance);
+        sendAttendanceUpdateMessage(empId);
 
         log.info("员工 {} 上班打卡成功，时间：{}", empId, now);
     }
@@ -145,26 +120,8 @@ public class AttendanceServiceImpl implements AttendanceService {
             attendanceMapper.update(attendance);
         }
 
-        // 更新缓存
-        String key = "attendance:emp:" + empId + ":date:" + today;
-        redisService.set(key, attendance, 86400);
-        // 删除月份缓存，因为数据已更新
-        String monthKey = "attendance:emp:" + empId + ":month:" + today.getYear() + "-" + today.getMonthValue();
-        redisService.delete(monthKey);
-        // 删除统计缓存
-        String statsKey = "attendance:statistics:emp:" + empId + ":month:" + today.getYear() + "-" + today.getMonthValue();
-        redisService.delete(statsKey);
-
-        try {
-            rabbitTemplate.convertAndSend(
-                    RabbitMQConfig.ATTENDANCE_EXCHANGE,
-                    RabbitMQConfig.ATTENDANCE_ROUTING_KEY,
-                    empId
-            );
-            log.info("考勤更新消息已发送到 RabbitMQ，员工ID：{}", empId);
-        } catch (Exception e) {
-            log.error("发送考勤更新消息失败", e);
-        }
+        refreshAttendanceCache(empId, today, attendance);
+        sendAttendanceUpdateMessage(empId);
 
         log.info("员工 {} 下班打卡成功，时间：{}", empId, now);
     }
@@ -214,15 +171,29 @@ public class AttendanceServiceImpl implements AttendanceService {
         attendance.setUpdateTime(LocalDateTime.now());
         attendanceMapper.update(attendance);
 
-        // 更新缓存
-        String key = "attendance:emp:" + attendance.getEmpId() + ":date:" + attendance.getAttendanceDate();
+        refreshAttendanceCache(attendance.getEmpId(), attendance.getAttendanceDate(), attendance);
+    }
+
+    private void refreshAttendanceCache(Integer empId, LocalDate date, Attendance attendance) {
+        String key = "attendance:emp:" + empId + ":date:" + date;
         redisService.set(key, attendance, 86400);
-        // 删除月份缓存，因为数据已更新
-        String monthKey = "attendance:emp:" + attendance.getEmpId() + ":month:" + attendance.getAttendanceDate().getYear() + "-" + attendance.getAttendanceDate().getMonthValue();
+        String monthKey = "attendance:emp:" + empId + ":month:" + date.getYear() + "-" + date.getMonthValue();
         redisService.delete(monthKey);
-        // 删除统计缓存
-        String statsKey = "attendance:statistics:emp:" + attendance.getEmpId() + ":month:" + attendance.getAttendanceDate().getYear() + "-" + attendance.getAttendanceDate().getMonthValue();
+        String statsKey = "attendance:statistics:emp:" + empId + ":month:" + date.getYear() + "-" + date.getMonthValue();
         redisService.delete(statsKey);
+    }
+
+    private void sendAttendanceUpdateMessage(Integer empId) {
+        try {
+            rabbitTemplate.convertAndSend(
+                RabbitMQConfig.ATTENDANCE_EXCHANGE,
+                RabbitMQConfig.ATTENDANCE_ROUTING_KEY,
+                empId
+            );
+            log.info("考勤更新消息已发送到 RabbitMQ，员工ID：{}", empId);
+        } catch (Exception e) {
+            log.error("发送考勤更新消息失败", e);
+        }
     }
 
     @Override

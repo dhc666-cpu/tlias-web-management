@@ -5,8 +5,7 @@ import com.dhc.pojo.PageResult;
 import com.dhc.pojo.Student;
 import com.dhc.pojo.StudentQueryParam;
 import com.dhc.service.StudentService;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.dhc.utils.PageUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +24,7 @@ public class StudentServiceImpl implements StudentService {
     * */
     @Override
     public PageResult<Student> page(StudentQueryParam studentQueryParam) {
-        PageHelper.startPage(studentQueryParam.getPage(), studentQueryParam.getPageSize());
-        List<Student> list = studentMapper.page(studentQueryParam);
-        Page<Student> p = (Page<Student>) list;
-        return new PageResult<Student>(p.getTotal(), p.getResult());
+        return PageUtils.paginate(studentQueryParam, () -> studentMapper.page(studentQueryParam));
     }
 
     /*

@@ -8,10 +8,9 @@ import com.dhc.mapper.EmpMapper;
 import com.dhc.pojo.*;
 import com.dhc.service.EmpService;
 import com.dhc.service.RedisService;
-import com.dhc.utils.JwtUtils;
+import com.dhc.utils.LoginHelper;
 import com.dhc.utils.Mutex;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.dhc.utils.PageUtils;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,9 +21,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -61,13 +58,7 @@ public class EmpServiceImpl implements EmpService {
     * */
     @Override
     public PageResult<Emp> page(EmpQueryParam empQueryParam) {
-        //1.设置分页参数（PageHelper）
-        PageHelper.startPage(empQueryParam.getPage(),empQueryParam.getPageSize());
-        //2.执行查询
-        List<Emp> list = empMapper.list(empQueryParam);
-        //3.解析查询结果并封装
-        Page<Emp> p = (Page<Emp>) list;
-        return new PageResult<Emp>(p.getTotal(),p.getResult());
+        return PageUtils.paginate(empQueryParam, () -> empMapper.list(empQueryParam));
     }
 
     /*
@@ -227,24 +218,11 @@ public class EmpServiceImpl implements EmpService {
     * */
     @Override
     public LoginInfo login(Emp emp) {
-        // 1. 调用Mapper接口，根据用户名和密码查询员工
         Emp e = empMapper.selectByUsernameAndPassword(emp);
-        // 2. 判断员工是否存在，存在则返回员工信息，不存在则返回null
         if(e != null){
             log.info("员工登录：{}",e);
-            // 生成JWT令牌
-            Map<String,Object> claims = new HashMap<>();
-            claims.put("id",e.getId());
-            claims.put("username",e.getUsername());
-            claims.put("job",e.getJob()); // 添加职位信息到Token中
-            
-            String token = JwtUtils.generateToken(claims);
-
-            // 将token存储到Redis中，设置过期时间为24小时
-            String redisKey = "token:" + e.getId();
-            redisService.set(redisKey, token, 24 * 60 * 60);
-
-            return new LoginInfo(e.getId(),e.getUsername(),e.getName(),token);
+            return LoginHelper.createLoginInfo(e.getId(), e.getUsername(), e.getName(),
+                    e.getJob(), redisService);
         }
         return null;
     }

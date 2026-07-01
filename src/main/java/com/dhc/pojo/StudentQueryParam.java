@@ -1,11 +1,11 @@
 package com.dhc.pojo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
-public class StudentQueryParam {
-    private Integer page = 1;
-    private Integer pageSize = 10;
+@EqualsAndHashCode(callSuper = true)
+public class StudentQueryParam extends BaseQueryParam {
     private String name;
     private Integer gender;
     private Integer clazzId;

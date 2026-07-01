@@ -5,8 +5,7 @@ import com.dhc.pojo.Course;
 import com.dhc.pojo.CourseQueryParam;
 import com.dhc.pojo.PageResult;
 import com.dhc.service.CourseService;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.dhc.utils.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -29,10 +28,7 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public PageResult<Course> page(CourseQueryParam courseQueryParam) {
-        PageHelper.startPage(courseQueryParam.getPage(), courseQueryParam.getPageSize());
-        List<Course> list = courseMapper.page(courseQueryParam);
-        Page<Course> p = (Page<Course>) list;
-        return new PageResult<Course>(p.getTotal(), p.getResult());
+        return PageUtils.paginate(courseQueryParam, () -> courseMapper.page(courseQueryParam));
     }
 
     @Override

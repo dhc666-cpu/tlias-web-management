@@ -1,12 +1,12 @@
 package com.dhc.pojo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import java.time.LocalDate;
 
 @Data
-public class AttendanceQueryParam {
-    private Integer page = 1;
-    private Integer pageSize = 10;
+@EqualsAndHashCode(callSuper = true)
+public class AttendanceQueryParam extends BaseQueryParam {
     private Integer empId;
     private LocalDate beginDate;
     private LocalDate endDate;
