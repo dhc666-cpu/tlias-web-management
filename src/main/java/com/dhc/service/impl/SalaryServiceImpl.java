@@ -155,29 +155,43 @@ public class SalaryServiceImpl implements SalaryService {
     @Transactional
     public void issueSalary(Integer id) {
         Salary salary = salaryMapper.selectById(id);
-        if (salary != null) {
-            salary.setStatus("1"); // 已发放
-            salary.setIssueDate(LocalDateTime.now());
-            salary.setUpdateTime(LocalDateTime.now());
-            salaryMapper.update(salary);
-
-            // 更新缓存
-            String key = "salary:emp:" + salary.getEmpId() + ":month:" + salary.getYear() + "-" + salary.getMonth();
-            redisService.set(key, salary, 2592000);
-            // 删除年度缓存
-            String yearKey = "salary:emp:" + salary.getEmpId() + ":year:" + salary.getYear();
-            redisService.delete(yearKey);
-
-            log.info("薪资发放成功：ID = {}", id);
+        if (salary == null) {
+            throw new IllegalArgumentException("薪资记录不存在，ID: " + id);
         }
+
+        if ("1".equals(salary.getStatus())) {
+            throw new IllegalArgumentException("薪资已发放，请勿重复操作，ID: " + id);
+        }
+
+        salary.setStatus("1"); // 已发放
+        salary.setIssueDate(LocalDateTime.now());
+        salary.setUpdateTime(LocalDateTime.now());
+        salaryMapper.update(salary);
+
+        // 更新缓存
+        String key = "salary:emp:" + salary.getEmpId() + ":month:" + salary.getYear() + "-" + salary.getMonth();
+        redisService.set(key, salary, 2592000);
+        // 删除年度缓存
+        String yearKey = "salary:emp:" + salary.getEmpId() + ":year:" + salary.getYear();
+        redisService.delete(yearKey);
+
+        log.info("薪资发放成功：ID = {}", id);
     }
 
     @Override
     @Transactional
     public void batchIssueSalary(List<Integer> ids) {
+        int successCount = 0;
+        int skipCount = 0;
         for (Integer id : ids) {
-            issueSalary(id);
+            try {
+                issueSalary(id);
+                successCount++;
+            } catch (IllegalArgumentException e) {
+                log.warn("跳过薪资发放，ID: {}，原因：{}", id, e.getMessage());
+                skipCount++;
+            }
         }
-        log.info("批量发放薪资成功，数量：{}", ids.size());
+        log.info("批量发放薪资完成，总数：{}，成功：{}，跳过：{}", ids.size(), successCount, skipCount);
     }
 }

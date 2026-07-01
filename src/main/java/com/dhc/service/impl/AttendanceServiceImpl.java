@@ -108,7 +108,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             );
             log.info("考勤更新消息已发送到 RabbitMQ，员工ID：{}", empId);
         } catch (Exception e) {
-            log.error("发送考勤更新消息失败", e);
+            log.error("发送考勤更新消息失败，员工ID：{}，考勤统计可能不准确", empId, e);
         }
 
         log.info("员工 {} 上班打卡成功，时间：{}", empId, now);
@@ -163,7 +163,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             );
             log.info("考勤更新消息已发送到 RabbitMQ，员工ID：{}", empId);
         } catch (Exception e) {
-            log.error("发送考勤更新消息失败", e);
+            log.error("发送考勤更新消息失败，员工ID：{}，考勤统计可能不准确", empId, e);
         }
 
         log.info("员工 {} 下班打卡成功，时间：{}", empId, now);

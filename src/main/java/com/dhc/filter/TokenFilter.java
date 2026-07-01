@@ -51,6 +51,8 @@ public class TokenFilter implements Filter {
         if(token == null || token.isEmpty()){
             log.info("令牌为空，用户未登录，响应401");
             response.setStatus(401);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":0,\"msg\":\"未登录，请先登录\"}");
             return;
         }
         // 5. 如果token存在，校验令牌
@@ -67,6 +69,8 @@ public class TokenFilter implements Filter {
             if (storedToken == null || !storedToken.equals(token)) {
                 log.info("令牌在Redis中不存在或已过期，响应401");
                 response.setStatus(401);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"code\":0,\"msg\":\"登录已过期，请重新登录\"}");
                 return;
             }
 
@@ -78,8 +82,10 @@ public class TokenFilter implements Filter {
             CurrentHolder.setCurrentJob(job);
             log.info("当前用户id为：{}，职位为：{}", empId, job);
         } catch (Exception e) {
-            log.info("令牌非法，响应401，错误：{}", e.getMessage());
+            log.warn("令牌非法，响应401，错误：{}", e.getMessage());
             response.setStatus(401);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":0,\"msg\":\"令牌无效，请重新登录\"}");
             return;
         }
         // 8. 如果校验成功，说明用户已经登录，放行

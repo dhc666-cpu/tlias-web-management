@@ -137,7 +137,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             );
             log.warn("Redis状态已回滚，课程:{}, 学生:{}", courseId, enrolledKey);
         } catch (Exception e) {
-            log.error("Redis回滚失败", e);
+            log.error("Redis回滚失败，课程:{}，enrolledKey:{}，studentCoursesKey:{}，数据可能不一致", 
+                    courseId, enrolledKey, studentCoursesKey, e);
         }
     }
 
@@ -209,7 +210,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             
             log.info("选课成功消息已发送到 RabbitMQ，学生:{}, 课程:{}", studentId, courseId);
         } catch (Exception e) {
-            log.error("发送选课成功消息失败", e);
+            log.error("发送选课成功消息失败，学生:{}，课程:{}，通知将丢失", studentId, courseId, e);
         }
     }
 
@@ -232,7 +233,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             
             log.info("选课失败消息已发送到 RabbitMQ，学生:{}, 课程:{}", studentId, courseId);
         } catch (Exception e) {
-            log.error("发送选课失败消息失败", e);
+            log.error("发送选课失败消息失败，学生:{}，课程:{}，通知将丢失", studentId, courseId, e);
         }
     }
 
