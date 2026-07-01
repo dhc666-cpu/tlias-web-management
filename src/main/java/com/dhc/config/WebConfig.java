@@ -28,12 +28,11 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        // 配置CORS，允许跨域请求
         registry.addMapping("/**")
-                .allowedOrigins("localhost:3001")  // 允许所有来源
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")  // 允许的HTTP方法
-                .allowedHeaders("*")  // 允许所有请求头
-                .allowCredentials(true)  // 允许携带凭证
-                .maxAge(3600);  // 预检请求的缓存时间
+                .allowedOrigins("http://localhost:3001")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                .allowedHeaders("*")
+                .allowCredentials(true)
+                .maxAge(3600);
     }
 }

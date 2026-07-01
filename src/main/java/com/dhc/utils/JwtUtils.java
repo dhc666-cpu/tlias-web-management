@@ -3,13 +3,21 @@ package com.dhc.utils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import java.util.Date;
 import java.util.Map;
 
+@Component
 public class JwtUtils {
 
-    private static final String SECRET_KEY = "ZGhjZGFzaHVhaWdl";
+    private static String secretKey;
+
+    @Value("${jwt.secret-key}")
+    public void setSecretKey(String key) {
+        JwtUtils.secretKey = key;
+    }
 
     /**
      * 生成 JWT 令牌
@@ -18,7 +26,7 @@ public class JwtUtils {
      */
     public static String generateToken(Map<String, Object> claimsMap) {
         return Jwts.builder()
-                .signWith(SignatureAlgorithm.HS256, SECRET_KEY)
+                .signWith(SignatureAlgorithm.HS256, secretKey)
                 .addClaims(claimsMap)
                 .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 12))
                 .compact();
@@ -31,7 +39,7 @@ public class JwtUtils {
      */
     public static Claims parseToken(String token) {
         return Jwts.parser()
-                .setSigningKey(SECRET_KEY)
+                .setSigningKey(secretKey)
                 .parseClaimsJws(token)
                 .getBody();
     }

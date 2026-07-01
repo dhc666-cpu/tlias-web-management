@@ -46,7 +46,7 @@ public class TokenFilter implements Filter {
 
         //3.获取请求头中的token
         String token = request.getHeader("token");
-        log.info("收到请求：{}，token：{}", requestURI, token);
+        log.info("收到请求：{}", requestURI);
         //4.判断token是否存在，如果不存在，说明用户没有登录，返回错误信息（响应401状态码）
         if(token == null || token.isEmpty()){
             log.info("令牌为空，用户未登录，响应401");
@@ -63,7 +63,7 @@ public class TokenFilter implements Filter {
             // 6. 从Redis中检查token是否存在且有效
             String redisKey = "token:" + empId;
             Object storedToken = redisService.get(redisKey);
-            log.info("Redis中存储的token：{}", storedToken);
+
             if (storedToken == null || !storedToken.equals(token)) {
                 log.info("令牌在Redis中不存在或已过期，响应401");
                 response.setStatus(401);

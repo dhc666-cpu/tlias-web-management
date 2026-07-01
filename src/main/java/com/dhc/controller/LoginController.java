@@ -19,7 +19,7 @@ public class LoginController {
 
     @PostMapping("/login")
     public Result login(@RequestBody Emp emp){
-        log.info("员工登录：{}",emp);
+        log.info("员工登录：{}", emp.getUsername());
         LoginInfo loginInfo = empService.login(emp);
         if(loginInfo != null){
             return Result.success(loginInfo);

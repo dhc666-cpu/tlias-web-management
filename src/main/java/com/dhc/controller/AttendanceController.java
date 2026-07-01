@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.Attendance;
 import com.dhc.pojo.AttendanceQueryParam;
 import com.dhc.pojo.AttendanceStatistics;
@@ -16,6 +17,7 @@ import java.util.List;
 @Slf4j
 @RequestMapping("/attendance")
 @RestController
+@RequireRole({1, 2, 3, 4, 5})
 public class AttendanceController {
 
     @Autowired

@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.PageResult;
 import com.dhc.pojo.Result;
 import com.dhc.pojo.Student;
@@ -14,6 +15,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/students")
+@RequireRole({1, 2, 3, 4, 5})
 public class StudentController {
 
     @Autowired

@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.*;
 import com.dhc.service.ClazzService;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +12,7 @@ import java.util.List;
 @Slf4j
 @RestController
 @RequestMapping("/clazzs")
+@RequireRole({1, 2, 3, 4, 5})
 public class ClazzController {
 
     @Autowired
