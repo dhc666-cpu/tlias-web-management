@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.Log;
 import com.dhc.pojo.PageResult;
 import com.dhc.pojo.Result;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 * 日志
 * */
 @RestController
+@RequireRole({1})
 public class LogController {
 
     @Autowired

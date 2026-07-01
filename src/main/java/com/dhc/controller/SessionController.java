@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.Result;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @Slf4j
 @RestController
+@RequireRole({1})
 public class SessionController {
 
     //设置Cookie

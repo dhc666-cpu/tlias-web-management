@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.GenderOption;
 import com.dhc.pojo.JobOption;
 import com.dhc.pojo.Result;
@@ -16,6 +17,7 @@ import java.util.Map;
 @Slf4j
 @RestController
 @RequestMapping("/report")
+@RequireRole({1, 2, 3, 4, 5})
 public class ReportController {
 
     @Autowired

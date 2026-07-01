@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.Emp;
 import com.dhc.pojo.EmpQueryParam;
 import com.dhc.pojo.PageResult;
@@ -22,6 +23,7 @@ import java.util.List;
 @Slf4j
 @RequestMapping("/emps")
 @RestController
+@RequireRole({1, 2, 3, 4, 5})
 public class EmpController {
 
     @Autowired

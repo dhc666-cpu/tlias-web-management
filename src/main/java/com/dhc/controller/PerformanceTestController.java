@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.Emp;
 import com.dhc.service.EmpService;
 import com.dhc.service.RedisService;
@@ -20,6 +21,7 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @RequestMapping("/performance")
 @RestController
+@RequireRole({1})
 public class PerformanceTestController {
 
     @Autowired
@@ -31,6 +33,9 @@ public class PerformanceTestController {
     // 测试不使用Redis的并发查询
     @GetMapping("/no-redis")
     public String testWithoutRedis(@RequestParam(defaultValue = "100") int threadCount) throws InterruptedException {
+        if (threadCount > 200) {
+            threadCount = 200;
+        }
         long startTime = System.currentTimeMillis();
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         CountDownLatch latch = new CountDownLatch(threadCount);
@@ -61,6 +66,9 @@ public class PerformanceTestController {
     // 测试使用Redis的并发查询
     @GetMapping("/with-redis")
     public String testWithRedis(@RequestParam(defaultValue = "100") int threadCount) throws InterruptedException {
+        if (threadCount > 200) {
+            threadCount = 200;
+        }
         // 预热缓存
         for (int i = 1; i <= 10; i++) {
             Emp emp = empService.getInfo(i);
@@ -104,6 +112,9 @@ public class PerformanceTestController {
     // 测试混合场景（部分缓存命中）
     @GetMapping("/mixed")
     public String testMixed(@RequestParam(defaultValue = "100") int threadCount) throws InterruptedException {
+        if (threadCount > 200) {
+            threadCount = 200;
+        }
         // 只缓存部分数据
         for (int i = 1; i <= 5; i++) {
             Emp emp = empService.getInfo(i);

@@ -8,42 +8,38 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.UUID;
+import java.util.Set;
 
 @Slf4j
 @RestController
 public class UploadController {
-    /*
-    * 本地磁盘存储
-    * */
 
-    /*@PostMapping("/upload")
-    public Result upload(String name, Integer age, MultipartFile file) throws IOException {
-        log.info("上传文件：{},{},{}",name,age,file);
-        //获取原始文件名
-        String originalFilename = file.getOriginalFilename();
-
-        //新的文件名
-        String extension = originalFilename.substring(originalFilename.lastIndexOf("."));
-        String newFileName = UUID.randomUUID().toString() + extension;
-
-        //保存文件
-        file.transferTo(new File("F:/image/" + newFileName));
-        return Result.success();
-    }*/
-
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
+            ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".pdf", ".doc", ".docx", ".xls", ".xlsx"
+    );
 
     @Autowired
     private AliyunOSSOperator aliyunOSSOperator;
 
     @PostMapping("/upload")
     public Result upload(MultipartFile file) throws Exception {
-        log.info("文件上传：{}",file.getOriginalFilename());
-        //将文件交给OSS存储管理
-        String url = aliyunOSSOperator.upload(file.getBytes(), file.getOriginalFilename());
-        log.info("文件上传OSS：{}",url);
+        if (file == null || file.isEmpty()) {
+            return Result.error("文件不能为空");
+        }
+
+        String originalFilename = file.getOriginalFilename();
+        if (originalFilename == null || !originalFilename.contains(".")) {
+            return Result.error("文件名无效");
+        }
+
+        String extension = originalFilename.substring(originalFilename.lastIndexOf(".")).toLowerCase();
+        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+            return Result.error("不支持的文件类型: " + extension);
+        }
+
+        log.info("文件上传：{}", originalFilename);
+        String url = aliyunOSSOperator.upload(file.getBytes(), originalFilename);
+        log.info("文件上传OSS成功");
 
         return Result.success(url);
     }

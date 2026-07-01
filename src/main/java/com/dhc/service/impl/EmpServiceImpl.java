@@ -231,7 +231,7 @@ public class EmpServiceImpl implements EmpService {
         Emp e = empMapper.selectByUsernameAndPassword(emp);
         // 2. 判断员工是否存在，存在则返回员工信息，不存在则返回null
         if(e != null){
-            log.info("员工登录：{}",e);
+            log.info("员工登录成功：id={}, username={}", e.getId(), e.getUsername());
             // 生成JWT令牌
             Map<String,Object> claims = new HashMap<>();
             claims.put("id",e.getId());

@@ -32,7 +32,7 @@ public class StudentLoginController {
     * */
     @PostMapping("/student/login")
     public Result login(@RequestBody Student student){
-        log.info("学生登录：{}", student);
+        log.info("学生登录：{}", student.getNo());
         
         // 1. 验证学生用户名密码（需要在StudentService中实现）
         Student s = studentService.login(student);

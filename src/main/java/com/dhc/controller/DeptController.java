@@ -1,6 +1,7 @@
 package com.dhc.controller;
 
 import com.dhc.anno.Log;
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.Dept;
 import com.dhc.pojo.Result;
 import com.dhc.service.DeptService;
@@ -14,6 +15,7 @@ import java.util.List;
 @Slf4j
 @RequestMapping("/depts")
 @RestController
+@RequireRole({1, 2, 3, 4, 5})
 public class DeptController {
 
     @Autowired

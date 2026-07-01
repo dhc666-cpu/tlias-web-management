@@ -1,5 +1,6 @@
 package com.dhc.controller;
 
+import com.dhc.anno.RequireRole;
 import com.dhc.pojo.Result;
 import com.dhc.pojo.Salary;
 import com.dhc.pojo.SalaryQueryParam;
@@ -13,6 +14,7 @@ import java.util.List;
 @Slf4j
 @RequestMapping("/salary")
 @RestController
+@RequireRole({1, 2, 3, 4, 5})
 public class SalaryController {
 
     @Autowired
