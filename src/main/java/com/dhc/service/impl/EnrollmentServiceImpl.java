@@ -5,8 +5,7 @@ import com.dhc.mapper.CourseMapper;
 import com.dhc.mapper.EnrollmentMapper;
 import com.dhc.pojo.*;
 import com.dhc.service.EnrollmentService;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.dhc.utils.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -52,10 +51,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     
     @Override
     public PageResult<Enrollment> page(EnrollmentQueryParam enrollmentQueryParam) {
-        PageHelper.startPage(enrollmentQueryParam.getPage(), enrollmentQueryParam.getPageSize());
-        List<Enrollment> list = enrollmentMapper.page(enrollmentQueryParam);
-        Page<Enrollment> p = (Page<Enrollment>) list;
-        return new PageResult<Enrollment>(p.getTotal(), p.getResult());
+        return PageUtils.paginate(enrollmentQueryParam, () -> enrollmentMapper.page(enrollmentQueryParam));
     }
 
     /*
@@ -191,29 +187,17 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     }
 
     private void sendEnrollSuccessMessage(Integer studentId, Integer courseId) {
-        try {
-            Course course = courseMapper.getById(courseId);
-            EnrollmentMessage message = new EnrollmentMessage();
-            message.setStudentId(studentId);
-            message.setCourseId(courseId);
-            message.setCourseName(course != null ? course.getName() : "未知课程");
-            message.setEnrollTime(LocalDateTime.now());
-            message.setStatus("SUCCESS");
-            message.setMessage("选课成功");
-            
-            rabbitTemplate.convertAndSend(
-                RabbitMQConfig.ENROLLMENT_EXCHANGE,
-                RabbitMQConfig.ENROLL_SUCCESS_ROUTING_KEY,
-                message
-            );
-            
-            log.info("选课成功消息已发送到 RabbitMQ，学生:{}, 课程:{}", studentId, courseId);
-        } catch (Exception e) {
-            log.error("发送选课成功消息失败", e);
-        }
+        sendEnrollMessage(studentId, courseId, "SUCCESS", "选课成功",
+                RabbitMQConfig.ENROLL_SUCCESS_ROUTING_KEY);
     }
 
     private void sendEnrollFailMessage(Integer studentId, Integer courseId, String errorMsg) {
+        sendEnrollMessage(studentId, courseId, "FAIL", errorMsg,
+                RabbitMQConfig.ENROLL_FAIL_ROUTING_KEY);
+    }
+
+    private void sendEnrollMessage(Integer studentId, Integer courseId, String status,
+                                   String msg, String routingKey) {
         try {
             Course course = courseMapper.getById(courseId);
             EnrollmentMessage message = new EnrollmentMessage();
@@ -221,18 +205,15 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             message.setCourseId(courseId);
             message.setCourseName(course != null ? course.getName() : "未知课程");
             message.setEnrollTime(LocalDateTime.now());
-            message.setStatus("FAIL");
-            message.setMessage(errorMsg);
-            
+            message.setStatus(status);
+            message.setMessage(msg);
+
             rabbitTemplate.convertAndSend(
-                RabbitMQConfig.ENROLLMENT_EXCHANGE,
-                RabbitMQConfig.ENROLL_FAIL_ROUTING_KEY,
-                message
-            );
-            
-            log.info("选课失败消息已发送到 RabbitMQ，学生:{}, 课程:{}", studentId, courseId);
+                RabbitMQConfig.ENROLLMENT_EXCHANGE, routingKey, message);
+
+            log.info("选课{}消息已发送到 RabbitMQ，学生:{}, 课程:{}", status, studentId, courseId);
         } catch (Exception e) {
-            log.error("发送选课失败消息失败", e);
+            log.error("发送选课消息失败", e);
         }
     }
 

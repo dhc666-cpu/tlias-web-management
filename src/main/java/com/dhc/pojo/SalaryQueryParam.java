@@ -1,11 +1,11 @@
 package com.dhc.pojo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
-public class SalaryQueryParam {
-    private Integer page = 1;
-    private Integer pageSize = 10;
+@EqualsAndHashCode(callSuper = true)
+public class SalaryQueryParam extends BaseQueryParam {
     private Integer empId;
     private Integer year;
     private Integer month;

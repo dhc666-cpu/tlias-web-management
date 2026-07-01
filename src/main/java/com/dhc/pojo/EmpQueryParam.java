@@ -1,14 +1,14 @@
 package com.dhc.pojo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
 @Data
-public class EmpQueryParam {
-    private Integer page = 1; //页码
-    private Integer pageSize = 10;//每页记录数
+@EqualsAndHashCode(callSuper = true)
+public class EmpQueryParam extends BaseQueryParam {
     private String name;// 姓名
     private Integer gender;// 性别
     @DateTimeFormat(pattern = "yyyy-MM-dd")

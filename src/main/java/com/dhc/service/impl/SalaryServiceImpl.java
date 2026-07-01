@@ -6,8 +6,7 @@ import com.dhc.pojo.Salary;
 import com.dhc.pojo.SalaryQueryParam;
 import com.dhc.service.RedisService;
 import com.dhc.service.SalaryService;
-import com.github.pagehelper.Page;
-import com.github.pagehelper.PageHelper;
+import com.dhc.utils.PageUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,13 +27,7 @@ public class SalaryServiceImpl implements SalaryService {
 
     @Override
     public PageResult<Salary> page(SalaryQueryParam param) {
-        // 设置分页参数
-        PageHelper.startPage(param.getPage(), param.getPageSize());
-        // 执行查询
-        List<Salary> list = salaryMapper.selectList(param);
-        // 解析查询结果并封装
-        Page<Salary> p = (Page<Salary>) list;
-        return new PageResult<>(p.getTotal(), p.getResult());
+        return PageUtils.paginate(param, () -> salaryMapper.selectList(param));
     }
 
     @Override
@@ -73,12 +66,7 @@ public class SalaryServiceImpl implements SalaryService {
 
         salaryMapper.insert(salary);
 
-        // 存入缓存
-        String key = "salary:emp:" + empId + ":month:" + year + "-" + month;
-        redisService.set(key, salary, 2592000); // 30天过期
-        // 删除年度缓存
-        String yearKey = "salary:emp:" + empId + ":year:" + year;
-        redisService.delete(yearKey);
+        refreshSalaryCache(salary);
 
         log.info("员工 {} 在 {} 年 {} 月的薪资计算完成", empId, year, month);
     }
@@ -136,12 +124,7 @@ public class SalaryServiceImpl implements SalaryService {
         salary.setNetSalary(netSalary);
         salaryMapper.update(salary);
 
-        // 更新缓存
-        String key = "salary:emp:" + salary.getEmpId() + ":month:" + salary.getYear() + "-" + salary.getMonth();
-        redisService.set(key, salary, 2592000);
-        // 删除年度缓存
-        String yearKey = "salary:emp:" + salary.getEmpId() + ":year:" + salary.getYear();
-        redisService.delete(yearKey);
+        refreshSalaryCache(salary);
     }
 
     @Override
@@ -161,15 +144,17 @@ public class SalaryServiceImpl implements SalaryService {
             salary.setUpdateTime(LocalDateTime.now());
             salaryMapper.update(salary);
 
-            // 更新缓存
-            String key = "salary:emp:" + salary.getEmpId() + ":month:" + salary.getYear() + "-" + salary.getMonth();
-            redisService.set(key, salary, 2592000);
-            // 删除年度缓存
-            String yearKey = "salary:emp:" + salary.getEmpId() + ":year:" + salary.getYear();
-            redisService.delete(yearKey);
+            refreshSalaryCache(salary);
 
             log.info("薪资发放成功：ID = {}", id);
         }
+    }
+
+    private void refreshSalaryCache(Salary salary) {
+        String key = "salary:emp:" + salary.getEmpId() + ":month:" + salary.getYear() + "-" + salary.getMonth();
+        redisService.set(key, salary, 2592000);
+        String yearKey = "salary:emp:" + salary.getEmpId() + ":year:" + salary.getYear();
+        redisService.delete(yearKey);
     }
 
     @Override
